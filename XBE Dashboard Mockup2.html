@@ -1,0 +1,2397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XBE Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f8f7f4;
+            --bg-secondary: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-blue: black; 
+             /* #4a90e2; */
+            --accent-brown: #8b6f47;
+            --accent-red: #e74c3c;
+            --accent-green: #27ae60;
+            --border-color: #d1d1d1;
+            --shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: normal;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-button.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+            font-weight: normal;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* KPI Cards Section */
+        .kpi-section {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px;
+        }
+
+        .kpi-header {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 8px;
+            font-weight: normal;
+        }
+
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            font-weight: normal;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .kpi-change.positive {
+            color: var(--accent-green);
+        }
+
+        .kpi-change.negative {
+            color: var(--accent-red);
+        }
+
+        .kpi-change::before {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 3px solid transparent;
+            border-right: 3px solid transparent;
+            display: none;
+        }
+
+        .kpi-change.positive::before {
+            border-bottom: 5px solid var(--accent-green);
+        }
+
+        .kpi-change.negative::before {
+            border-top: 5px solid var(--accent-red);
+        }
+
+        /* Check-Out Flow Section */
+        .flow-section {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+
+        .flow-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            padding: 30px 0;
+            min-width: 600px;
+        }
+
+        .flow-step {
+            flex: 0 0 auto;
+            width: 140px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .flow-step-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 12px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .flow-step:last-child .flow-step-icon {
+            background: var(--accent-green);
+        }
+
+        .flow-step-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .flow-step-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .flow-step-subtitle {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .flow-connector {
+            position: absolute;
+            top: 60px;
+            left: 100px;
+            right: 100px;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        .flow-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .flow-metric {
+            text-align: center;
+        }
+
+        .flow-metric-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .flow-metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* SMS Events Section */
+        .sms-section {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .current-week-section {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .current-week-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .sms-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .sms-flow {
+            background: #fafafa;
+            border-radius: 4px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sms-flow-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sms-event {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sms-event-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .sms-event-details {
+            flex: 1;
+        }
+
+        .sms-event-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .sms-event-props {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .sms-event-count {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-blue);
+        }
+
+        /* Venue Performance */
+        .venue-section {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .venue-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .venue-card {
+            background: #fafafa;
+            border-radius: 4px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .venue-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .venue-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .venue-badge {
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 600;
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .venue-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .venue-metric {
+            text-align: center;
+        }
+
+        .venue-metric-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .venue-metric-label {
+            font-size: 9px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Chart Section */
+        .chart-section {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 16px;
+        }
+
+        /* Calendar Heatmap Styles */
+        .calendar-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .venue-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .venue-selector label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .venue-selector select {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 12px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .calendar-legend {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .calendar-heatmap {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .month-container {
+            margin-bottom: 30px;
+        }
+
+        .month-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+            min-width: 350px;
+        }
+
+        .day-header {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 5px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .calendar-day.empty {
+            background: transparent;
+        }
+
+        .calendar-day.low {
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+        }
+
+        .calendar-day.medium {
+            background: #a5d6a7;
+            border: 1px solid #81c784;
+        }
+
+        .calendar-day.high {
+            background: #66bb6a;
+            border: 1px solid #4caf50;
+            color: white;
+        }
+
+        .calendar-day.very-high {
+            background: #2e7d32;
+            border: 1px solid #1b5e20;
+            color: white;
+        }
+
+        .day-number {
+            font-weight: 600;
+        }
+
+        .day-count {
+            font-size: 9px;
+            opacity: 0.8;
+        }
+
+        .calendar-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            white-space: nowrap;
+            display: none;
+            z-index: 100;
+            margin-bottom: 5px;
+        }
+
+        .calendar-day:hover .calendar-tooltip {
+            display: block;
+        }
+
+        /* Awakening Show Styles */
+        .show-header {
+            background: linear-gradient(135deg, black, black);
+            color: white;
+            padding: 30px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .show-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .show-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .show-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .show-metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .show-metric-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            background: linear-gradient(135deg, black, black);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .show-metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .show-metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .show-metric-change {
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .price-by-day-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .day-price-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .day-price-card {
+            text-align: center;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .day-price-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .day-price-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: black;
+        }
+
+        .day-price-sold {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .seat-map-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 20px;
+        }
+
+        .seat-map-container {
+            background: #f5f5f5;
+            border-radius: 4px;
+            padding: 20px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stage {
+            width: 80%;
+            height: 40px;
+            background: linear-gradient(90deg, #1a237e, #5e35b1);
+            border-radius: 20px 20px 4px 4px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .seating-sections {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .seating-section {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .section-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .section-capacity {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .section-available {
+            font-size: 10px;
+            color: var(--accent-green);
+            margin-top: 4px;
+        }
+
+        .section-sold-out {
+            font-size: 10px;
+            color: var(--accent-red);
+            margin-top: 4px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .sms-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .flow-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1>XBE Dashboard</h1>
+            <p></p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="showTab('checkout')">Check-Out Flow</button>
+            <button class="tab-button" onclick="showTab('sms')">SMS Opt-In</button>
+            <button class="tab-button" onclick="showTab('performance')">Venue Performance</button>
+            <button class="tab-button" onclick="showTab('calendar')">Calendar Heatmap</button>
+            <button class="tab-button" onclick="showTab('ticketmaster')">Ticketmaster</button>
+            <button class="tab-button" onclick="showTab('awakening')">Awakening</button>
+        </div>
+
+        <!-- Check-Out Flow Tab -->
+        <div id="checkout" class="tab-content active">
+            <!-- KPI Overview -->
+            <div class="kpi-section">
+                <div class="section-title">Performance Overview</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Check-Outs Initiated</div>
+                        <div class="kpi-value">3,847</div>
+                        <div class="kpi-change positive">+15% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Conversion Rate</div>
+                        <div class="kpi-value">51.6%</div>
+                        <div class="kpi-change positive">+3.2% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Average Time to Complete</div>
+                        <div class="kpi-value">4.2 min</div>
+                        <div class="kpi-change positive">-18% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Email Edit Rate</div>
+                        <div class="kpi-value">12.9%</div>
+                        <div class="kpi-change negative">+2.1% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Billing Views</div>
+                        <div class="kpi-value">33.6%</div>
+                        <div class="kpi-change positive">+5.4% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Failed Check-Outs</div>
+                        <div class="kpi-value">3.0%</div>
+                        <div class="kpi-change positive">-1.2% vs prev period</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Check-Out Flow Visualization -->
+            <div class="flow-section">
+                <div class="section-title">Check-Out Journey</div>
+                <div class="flow-container">
+                    <div class="flow-connector"></div>
+                    <div class="flow-step">
+                        <div class="flow-step-icon">1</div>
+                        <div class="flow-step-title">Initiation</div>
+                        <div class="flow-step-value">3,847</div>
+                        <div class="flow-step-subtitle">Check-Out Started</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-icon">2</div>
+                        <div class="flow-step-title">Summary</div>
+                        <div class="flow-step-value">2,654</div>
+                        <div class="flow-step-subtitle">69% Continue</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-icon">3</div>
+                        <div class="flow-step-title">Confirmation</div>
+                        <div class="flow-step-value">2,337</div>
+                        <div class="flow-step-subtitle">88% Confirm</div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-icon">4</div>
+                        <div class="flow-step-title">Success</div>
+                        <div class="flow-step-value">1,987</div>
+                        <div class="flow-step-subtitle">85% Complete</div>
+                    </div>
+                </div>
+                <div class="flow-metrics">
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Home Screen Entry</div>
+                        <div class="flow-metric-value">1,523</div>
+                    </div>
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Itinerary Entry</div>
+                        <div class="flow-metric-value">2,324</div>
+                    </div>
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Email Edits</div>
+                        <div class="flow-metric-value">342</div>
+                    </div>
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Billing Details Viewed</div>
+                        <div class="flow-metric-value">892</div>
+                    </div>
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Cancellations</div>
+                        <div class="flow-metric-value">234</div>
+                    </div>
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Checked Out</div>
+                        <div class="flow-metric-value">89</div>
+                    </div>
+                    <!-- <div class="flow-metric">
+                        <div class="flow-metric-label">Privacy Policy Views</div>
+                        <div class="flow-metric-value">156</div>
+                    </div> -->
+                    <div class="flow-metric">
+                        <div class="flow-metric-label">Failed Attempts</div>
+                        <div class="flow-metric-value">116</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SMS Events Tab -->
+        <div id="sms" class="tab-content">
+            <!-- SMS Overview KPIs -->
+            <div class="kpi-section">
+                <div class="section-title">SMS Engagement Overview</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Opt-Ins</div>
+                        <div class="kpi-value">5,432</div>
+                        <div class="kpi-change positive">+23% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Opt-In Rate</div>
+                        <div class="kpi-value">72.3%</div>
+                        <div class="kpi-change positive">+8.5% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Message Delivery Rate</div>
+                        <div class="kpi-value">98.2%</div>
+                        <div class="kpi-change positive">+0.3% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Click-Through Rate</div>
+                        <div class="kpi-value">34.6%</div>
+                        <div class="kpi-change positive">+5.2% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Opt-Out Rate</div>
+                        <div class="kpi-value">2.1%</div>
+                        <div class="kpi-change positive">-0.8% vs prev period</div>
+                    </div>
+                    <!-- <div class="kpi-card">
+                        <div class="kpi-header">Avg Response Time</div>
+                        <div class="kpi-value">8.3 min</div>
+                        <div class="kpi-change negative">-2.4 min vs prev period</div>
+                    </div> -->
+                </div>
+            </div>
+
+            <!-- SMS Event Tracking -->
+            <div class="sms-section">
+                <div class="section-title">SMS Event Tracking</div>
+                <div class="sms-grid">
+                    <div class="sms-flow">
+                        <div class="sms-flow-title">Add Reservation CTA</div>
+                        <div class="sms-event">
+                            <div class="sms-event-icon">1</div>
+                            <div class="sms-event-details">
+                                <div class="sms-event-name">Total Clicks: 1,245</div>
+                                <div class="sms-event-props">42% conversion to completed booking</div>
+                            </div>
+                            <!-- <div class="sms-event-count" style="color: var(--accent-green);">+15%</div> -->
+                        </div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">By Source</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Mobile App</span>
+                                <span style="font-weight: 600;">823 (66%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Web</span>
+                                <span style="font-weight: 600;">422 (34%)</span>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">By Page Origin</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Restaurant Details</span>
+                                <span style="font-weight: 600;">687 (55%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>My Itinerary</span>
+                                <span style="font-weight: 600;">324 (26%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Home Screen</span>
+                                <span style="font-weight: 600;">234 (19%)</span>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">By Property</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Wynn Las Vegas</span>
+                                <span style="font-weight: 600;">745 (60%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Encore</span>
+                                <span style="font-weight: 600;">500 (40%)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="sms-flow">
+                        <div class="sms-flow-title">My Itinerary Options</div>
+                        <div class="sms-event">
+                            <div class="sms-event-icon">2</div>
+                            <div class="sms-event-details">
+                                <div class="sms-event-name">Total Clicks: 892</div>
+                                <div class="sms-event-props">51% proceed to SMS settings</div>
+                            </div>
+                            <!-- <div class="sms-event-count" style="color: var(--accent-green);">+8%</div> -->
+                        </div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">By Stay Status</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Current Hotel Guests</span>
+                                <span style="font-weight: 600;">714 (80%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Upcoming Stay</span>
+                                <span style="font-weight: 600;">142 (16%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>No Hotel Stay</span>
+                                <span style="font-weight: 600;">36 (4%)</span>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">User Behavior</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Avg Actions/Session</span>
+                                <span style="font-weight: 600;">3.4 clicks</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Time to Decision</span>
+                                <span style="font-weight: 600;">2.8 min</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Return Users</span>
+                                <span style="font-weight: 600;">67%</span>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Downstream Actions</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>View Text Settings</span>
+                                <span style="font-weight: 600;">456 (51%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Modify Reservation</span>
+                                <span style="font-weight: 600;">234 (26%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Cancel Reservation</span>
+                                <span style="font-weight: 600;">89 (10%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SMS Opt-In Funnel -->
+                <div style="margin-top: 30px;">
+                    <div class="section-title" style="font-size: 13px; margin-bottom: 16px;">SMS Opt-In Funnel</div>
+                    <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: center;">
+                        <div style="text-align: center; padding: 12px; background: #f9f9f9; border-radius: 4px; border: 2px solid var(--accent-blue);">
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-bottom: 4px;">Modal Views</div>
+                            <div style="font-size: 18px; font-weight: bold; color: var(--text-primary);">756</div>
+                            <div style="font-size: 10px; color: var(--accent-blue);">100%</div>
+                        </div>
+                        <div style="text-align: center; color: var(--accent-blue); font-size: 20px;">→</div>
+                        <div style="text-align: center; padding: 12px; background: #f9f9f9; border-radius: 4px; border: 2px solid var(--accent-blue);">
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-bottom: 4px;">Toggle SMS On</div>
+                            <div style="font-size: 18px; font-weight: bold; color: var(--text-primary);">589</div>
+                            <div style="font-size: 10px; color: var(--accent-blue);">78%</div>
+                        </div>
+                        <div style="text-align: center; color: var(--accent-blue); font-size: 20px;">→</div>
+                        <div style="text-align: center; padding: 12px; background: #e8f5e9; border-radius: 4px; border: 2px solid var(--accent-green);">
+                            <div style="font-size: 10px; color: var(--text-secondary); margin-bottom: 4px;">Confirmed Opt-In</div>
+                            <div style="font-size: 18px; font-weight: bold; color: var(--text-primary);">456</div>
+                            <div style="font-size: 10px; color: var(--accent-green);">60%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SMS Performance by Source -->
+                <div style="margin-top: 30px;">
+                    <div class="section-title" style="font-size: 13px; margin-bottom: 16px;">SMS Opt-In Rate by Reservation Source</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                        <div style="padding: 12px; background: white; border: 1px solid var(--border-color); border-radius: 4px;">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">SevenRooms Direct</div>
+                            <div style="font-size: 20px; font-weight: bold; color: var(--accent-blue);">82%</div>
+                            <div style="font-size: 10px; color: var(--text-secondary);">3,245 opt-ins</div>
+                        </div>
+                        <div style="padding: 12px; background: white; border: 1px solid var(--border-color); border-radius: 4px;">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Mobile App</div>
+                            <div style="font-size: 20px; font-weight: bold; color: var(--accent-blue);">68%</div>
+                            <div style="font-size: 10px; color: var(--text-secondary);">1,876 opt-ins</div>
+                        </div>
+                        <div style="padding: 12px; background: white; border: 1px solid var(--border-color); border-radius: 4px;">
+                            <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Web Browser</div>
+                            <div style="font-size: 20px; font-weight: bold; color: var(--accent-blue);">45%</div>
+                            <div style="font-size: 10px; color: var(--text-secondary);">311 opt-ins</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Venue Performance Tab -->
+        <div id="performance" class="tab-content">
+            <!-- Venue KPIs -->
+            <div class="kpi-section">
+                <div class="section-title">Venue Summary</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Venues</div>
+                        <div class="kpi-value">15</div>
+                        <!-- <div class="kpi-change positive">+2</div> -->
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Reservations</div>
+                        <div class="kpi-value">12,456</div>
+                        <div class="kpi-change positive">+18% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Covers</div>
+                        <div class="kpi-value">31,234</div>
+                        <div class="kpi-change positive">+21% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Average Party Size</div>
+                        <div class="kpi-value">2.51</div>
+                        <div class="kpi-change positive">+0.12 vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Cancellation Rate</div>
+                        <div class="kpi-value">8.3%</div>
+                        <div class="kpi-change positive">-2.1% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Top Performing Venue</div>
+                        <div class="kpi-value" style="font-size: 16px;">Allegro</div>
+                        <div class="kpi-change">1,834 reservations</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Venue Cards -->
+            <div class="venue-section">
+                <div class="section-title">Venue Performance</div>
+                <div class="venue-cards">
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Allegro</span>
+                            <!-- <span class="venue-badge">TOP</span> -->
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,834</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">4,782</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Casa Playa</span>
+                            <span class="venue-badge" style="background: var(--accent-green);">NEW</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,245</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">3,123</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Delilah</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">987</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">2,456</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Four Sixes Steakhouse</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">876</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,987</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Jardin</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">765</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,823</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Pisces</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">654</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,432</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Rare Steakhouse</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">589</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,567</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Red 8</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">543</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,234</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Sinatra</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">498</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,123</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">SW Steakhouse</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">432</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">987</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Tableau</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">389</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">876</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Terrace Pointe Cafe</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">345</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,543</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">The Buffet<span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">345</div>
+                                <div class="venue-metric-label">Reservations</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,543</div>
+                                <div class="venue-metric-label">Covers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Chart -->
+            <div class="chart-section">
+                <div class="section-title">Weekly Performance Trend</div>
+                <div class="chart-container">
+                    <canvas id="performanceChart" style="width: 100%; height: 100%;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Heatmap Tab -->
+        <div id="calendar" class="tab-content">
+            <!-- Calendar KPIs -->
+            <div class="kpi-section">
+                <div class="section-title">Reservation Outlook</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Current Month Reservations</div>
+                        <div class="kpi-value">8,234</div>
+                        <div class="kpi-change positive">+12%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Next Month Reservations</div>
+                        <div class="kpi-value">6,892</div>
+                        <div class="kpi-change positive">+8%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Month+2 Reservations</div>
+                        <div class="kpi-value">4,321</div>
+                        <div class="kpi-change negative">-3%</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Peak Day This Month</div>
+                        <div class="kpi-value">Dec 21</div>
+                        <div class="kpi-change">487 res</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Average Daily Reservations</div>
+                        <div class="kpi-value">265</div>
+                        <div class="kpi-change positive">+15</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Weekend vs Weekday</div>
+                        <div class="kpi-value">1.8x</div>
+                        <div class="kpi-change positive">+0.2x</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Heatmap -->
+            <div class="chart-section">
+                <div class="calendar-controls">
+                    <div class="venue-selector">
+                        <label>Venue:</label>
+                        <select id="venueSelect" onchange="updateCalendar()">
+                            <option value="all">All Venues</option>
+                            <option value="prime">Allegro</option>
+                            <option value="ocean">Casa Playa</option>
+                            <option value="garden">Delilah</option>
+                            <option value="sunset">Four Sixes Steakhouse</option>
+                            <option value="asian">Jardin</option>
+                            <option value="wine">Pisces</option>
+                            <option value="mediterranean">Rare Steakhouse</option>
+                            <option value="rooftop">Red 8</option>
+                            <option value="breakfast">Sinatra</option>
+                            <option value="sushi">SW Steakhouse</option>
+                            <option value="french">Tableau</option>
+                            <option value="sports">Terrace Pointe Cafe</option>
+                        </select>
+                    </div>
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #f5f5f5;"></div>
+                            <span>0-50</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #e8f5e9;"></div>
+                            <span>51-150</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #a5d6a7;"></div>
+                            <span>151-300</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #66bb6a;"></div>
+                            <span>301-450</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box" style="background: #2e7d32;"></div>
+                            <span>450+</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="calendar-heatmap">
+                    <div id="calendarContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Awakening Show Tab -->
+        <div id="awakening" class="tab-content">
+            <!-- Show Header -->
+            <div class="show-header">
+                <div class="show-title">AWAKENING</div>
+                <!-- <div class="show-subtitle">Show Analytics</div> -->
+            </div>
+
+            <!-- Show Metrics Grid -->
+            <div class="show-metrics-grid">
+                <div class="show-metric-card">
+                    <div class="show-metric-value">1,234</div>
+                    <div class="show-metric-label">Seats per Show</div>
+                    <div class="show-metric-change">1,162 avg sold</div>
+                </div>
+                <div class="show-metric-card">
+                    <div class="show-metric-value">94.2%</div>
+                    <div class="show-metric-label">Avg Capacity Filled</div>
+                    <div class="show-metric-change positive">+2.3% vs prev period</div>
+                </div>
+                <div class="show-metric-card">
+                    <div class="show-metric-value">8,456</div>
+                    <div class="show-metric-label">Monthly Reservations</div>
+                    <div class="show-metric-change positive">+12% vs prev period</div>
+                </div>
+                <div class="show-metric-card">
+                    <div class="show-metric-value">72</div>
+                    <div class="show-metric-label">Empty Seats (Avg)</div>
+                    <div class="show-metric-change positive">-15 vs prev period</div>
+                </div>
+                <div class="show-metric-card">
+                    <div class="show-metric-value">$185</div>
+                    <div class="show-metric-label">Avg Ticket Price</div>
+                    <div class="show-metric-change positive">+$12 vs prev period</div>
+                </div>
+            </div>
+
+            <!-- Re-sold Seats Section -->
+            <div class="kpi-section">
+                <div class="section-title">Secondary Market & Re-sold Seats</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Re-sold Seats (MTD)</div>
+                        <div class="kpi-value">342</div>
+                        <div class="kpi-change positive">+18% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Re-sale Rate</div>
+                        <div class="kpi-value">4.1%</div>
+                        <div class="kpi-change negative">+0.8% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Avg Re-sale Premium</div>
+                        <div class="kpi-value">$47</div>
+                        <div class="kpi-change positive">+$8 vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Peak Re-sale Day</div>
+                        <div class="kpi-value">Saturday</div>
+                        <div class="kpi-change">68 avg re-sales</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Cancellations</div>
+                        <div class="kpi-value">128</div>
+                        <div class="kpi-change positive">-23 vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">No-Shows</div>
+                        <div class="kpi-value">89</div>
+                        <div class="kpi-change positive">-12% vs prev period</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Price by Day of Week -->
+            <div class="price-by-day-section">
+                <div class="section-title">Average Price & Occupancy by Day of Week</div>
+                <div class="day-price-grid">
+                    <div class="day-price-card">
+                        <div class="day-price-label">MONDAY</div>
+                        <div class="day-price-value">$160</div>
+                        <div class="day-price-sold">78% Sold</div>
+                    </div>
+                    <div class="day-price-card">
+                        <div class="day-price-label">TUESDAY</div>
+                        <div class="day-price-value">$165</div>
+                        <div class="day-price-sold">66% Sold</div>
+                    </div>
+                    <div class="day-price-card">
+                        <div class="day-price-label">WEDNESDAY</div>
+                        <div class="day-price-value">$168</div>
+                        <div class="day-price-sold">79% Sold</div>
+                    </div>
+                    <div class="day-price-card">
+                        <div class="day-price-label">THURSDAY</div>
+                        <div class="day-price-value">$175</div>
+                        <div class="day-price-sold">92% Sold</div>
+                    </div>
+                    <div class="day-price-card">
+                        <div class="day-price-label">FRIDAY</div>
+                        <div class="day-price-value">$195</div>
+                        <div class="day-price-sold">96% Sold</div>
+                    </div>
+                    <div class="day-price-card">
+                        <div class="day-price-label">SATURDAY</div>
+                        <div class="day-price-value">$225</div>
+                        <div class="day-price-sold">98% Sold</div>
+                    </div>
+                    <div class="day-price-card">
+                        <div class="day-price-label">SUNDAY</div>
+                        <div class="day-price-value">$185</div>
+                        <div class="day-price-sold">94% Sold</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seating Chart Overview -->
+            <!-- <div class="seat-map-section">
+                <div class="section-title">Theater Seating Overview</div>
+                <div class="seat-map-container">
+                    <div class="stage">STAGE - AWAKENING</div>
+                    <div class="seating-sections">
+                        <div class="seating-section">
+                            <div class="section-name">ORCHESTRA LEFT</div>
+                            <div class="section-capacity">206 seats</div>
+                            <div class="section-available">12 available</div>
+                        </div>
+                        <div class="seating-section">
+                            <div class="section-name">ORCHESTRA CENTER</div>
+                            <div class="section-capacity">412 seats</div>
+                            <div class="section-sold-out">SOLD OUT</div>
+                        </div>
+                        <div class="seating-section">
+                            <div class="section-name">ORCHESTRA RIGHT</div>
+                            <div class="section-capacity">206 seats</div>
+                            <div class="section-available">8 available</div>
+                        </div>
+                        <div class="seating-section">
+                            <div class="section-name">MEZZANINE LEFT</div>
+                            <div class="section-capacity">135 seats</div>
+                            <div class="section-available">28 available</div>
+                        </div>
+                        <div class="seating-section">
+                            <div class="section-name">MEZZANINE CENTER</div>
+                            <div class="section-capacity">170 seats</div>
+                            <div class="section-available">15 available</div>
+                        </div>
+                        <div class="seating-section">
+                            <div class="section-name">MEZZANINE RIGHT</div>
+                            <div class="section-capacity">135 seats</div>
+                            <div class="section-available">24 available</div>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+
+            <!-- Revenue Metrics -->
+            <div class="kpi-section">
+                <div class="section-title">Revenue Performance</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Gross Revenue (MTD)</div>
+                        <div class="kpi-value">$1.56M</div>
+                        <div class="kpi-change positive">+14% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Revenue per Show</div>
+                        <div class="kpi-value">$55,714</div>
+                        <div class="kpi-change positive">+$3,200 vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Revenue per Seat</div>
+                        <div class="kpi-value">$174</div>
+                        <div class="kpi-change positive">+$11 vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Comp Tickets</div>
+                        <div class="kpi-value">234</div>
+                        <div class="kpi-change negative">+12% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Group Sales</div>
+                        <div class="kpi-value">1,892</div>
+                        <div class="kpi-change positive">+22% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">VIP Package Sales</div>
+                        <div class="kpi-value">456</div>
+                        <div class="kpi-change positive">+18% vs prev period</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ticketmaster Integration Tab -->
+        <div id="ticketmaster" class="tab-content">
+            <!-- TM Integration Header -->
+            <div class="dashboard-header" style="background: black; color: white; margin-bottom: 20px;">
+                <h2 style="font-size: 24px; margin-bottom: 8px;">Ticketmaster Analytics</h2>
+                <!-- <p style="opacity: 0.9;">Venue Partner Data Access - Last Sync: 15 minutes ago</p> -->
+            </div>
+
+            <!-- Overall TM Performance -->
+            <div class="kpi-section">
+                <div class="section-title">Ticketmaster Sales</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Events</div>
+                        <div class="kpi-value">47</div>
+                        <div class="kpi-change"></div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Total Tickets Sold</div>
+                        <div class="kpi-value">38,942</div>
+                        <div class="kpi-change positive">+12% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Gross Revenue</div>
+                        <div class="kpi-value">$4.87M</div>
+                        <div class="kpi-change positive">+18% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Venue Fee Share</div>
+                        <div class="kpi-value">$187K</div>
+                        <div class="kpi-change negative">+$18% vs prev period</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">Net Revenue</div>
+                        <div class="kpi-value">$4.68M</div>
+                        <div class="kpi-change negative">+$18% vs prev period</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Velocity -->
+            <div class="current-week-section">
+                <div class="section-title">Upcoming Events</div>
+                <div class="current-week-grid">
+                    <div class="sms-flow">
+                        <div class="sms-flow-title">Current Week Events</div>
+                        
+                        <div style="padding: 10px; background: white; border-radius: 4px; margin: 8px 0; border-left: 4px solid #026CDF;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Awakening - Saturday 12/14</div>
+                                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">On-sale: 48 hours ago</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 16px; font-weight: bold; color: #026CDF;">1,098 / 1,234</div>
+                                    <div style="font-size: 10px; color: var(--text-secondary);">89% sold</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 8px; background: #f0f0f0; border-radius: 4px; height: 8px; overflow: hidden;">
+                                <div style="width: 89%; height: 100%; background: linear-gradient(90deg, #026CDF, #0041A3);"></div>
+                            </div>
+                        </div>
+
+                        <div style="padding: 10px; background: white; border-radius: 4px; margin: 8px 0; border-left: 4px solid #026CDF;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Marshmellow - Friday 12/20</div>
+                                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">On-sale: 5 days ago</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 16px; font-weight: bold; color: #026CDF;">743 / 1,530</div>
+                                    <div style="font-size: 10px; color: var(--text-secondary);">49% sold</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 8px; background: #f0f0f0; border-radius: 4px; height: 8px; overflow: hidden;">
+                                <div style="width: 49%; height: 100%; background: linear-gradient(90deg, #026CDF, #0041A3);"></div>
+                            </div>
+                        </div>
+
+                        <div style="padding: 10px; background: white; border-radius: 4px; margin: 8px 0; border-left: 4px solid var(--accent-green);">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 600; color: var(--text-primary);">Diplo at XS - Saturday 12/21</div>
+                                    <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">On-sale: Today</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 16px; font-weight: bold; color: var(--accent-green);">287 / 2,500</div>
+                                    <div style="font-size: 10px; color: var(--text-secondary);">11% sold (first 4 hrs)</div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 8px; background: #f0f0f0; border-radius: 4px; height: 8px; overflow: hidden;">
+                                <div style="width: 11%; height: 100%; background: var(--accent-green);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="sms-flow">
+                        <div class="sms-flow-title">Price Level Performance</div>
+                        
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Awakening - Sell Through by Section</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Orchestra ($225-$275)</span>
+                                <span style="font-weight: 600; color: var(--accent-red);">SOLD OUT</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Mezzanine ($175-$195)</span>
+                                <span style="font-weight: 600;">89% (47 left)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Balcony ($125-$145)</span>
+                                <span style="font-weight: 600;">72% (89 left)</span>
+                            </div>
+                        </div>
+
+                        <div style="padding: 12px; background: #f9f9f9; border-radius: 4px; margin: 10px 0;">
+                            <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary);">Hold & Release Status</div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Artist Holds</span>
+                                <span style="font-weight: 600;">45 seats</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Casino VIP Holds</span>
+                                <span style="font-weight: 600;">120 seats</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0;">
+                                <span>Production Holds</span>
+                                <span style="font-weight: 600;">23 seats</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; padding: 4px 0; color: var(--accent-green);">
+                                <span>Released Today</span>
+                                <span style="font-weight: 600;">+32 seats</span>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+
+            <!-- Geographic Distribution -->
+            <div class="kpi-section">
+                <div class="section-title">User Geography</div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                    <div style="background: white; padding: 20px; border: 1px solid var(--border-color); border-radius: 4px;">
+                        <div style="margin-bottom: 16px;">
+                            <span style="font-size: 12px; color: var(--text-secondary);">Top States by Sales</span>
+                        </div>
+                        <div style="display: grid; gap: 8px;">
+                            <div style="display: flex; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-size: 12px;">Las Vegas</span>
+                                        <span style="font-size: 12px; font-weight: 600;">2,847 tickets (23%)</span>
+                                    </div>
+                                    <div style="height: 20px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                        <div style="width: 23%; height: 100%; background: #026CDF;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-size: 12px;">California</span>
+                                        <span style="font-size: 12px; font-weight: 600;">3,456 tickets (28%)</span>
+                                    </div>
+                                    <div style="height: 20px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                        <div style="width: 28%; height: 100%; background: #026CDF;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- <div style="display: flex; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-size: 12px;">Northern California</span>
+                                        <span style="font-size: 12px; font-weight: 600;">1,234 tickets (10%)</span>
+                                    </div>
+                                    <div style="height: 20px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                        <div style="width: 10%; height: 100%; background: #026CDF;"></div>
+                                    </div>
+                                </div>
+                            </div> -->
+                            <div style="display: flex; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-size: 12px;">Arizona</span>
+                                        <span style="font-size: 12px; font-weight: 600;">987 tickets (8%)</span>
+                                    </div>
+                                    <div style="height: 20px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                        <div style="width: 8%; height: 100%; background: #026CDF;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span style="font-size: 12px;">Other</span>
+                                        <span style="font-size: 12px; font-weight: 600;">3,818 tickets (31%)</span>
+                                    </div>
+                                    <div style="height: 20px; background: #f0f0f0; border-radius: 4px; overflow: hidden;">
+                                        <div style="width: 31%; height: 100%; background: #7f8c8d;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="background: white; padding: 16px; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 12px;">
+                            <div style="font-size: 20px; font-weight: bold; color: #026CDF; margin-bottom: 4px;">68%</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">Out-of-State Buyers</div>
+                        </div>
+                        <div style="background: white; padding: 16px; border: 1px solid var(--border-color); border-radius: 4px; margin-bottom: 12px;">
+                            <div style="font-size: 20px; font-weight: bold; color: var(--text-primary); margin-bottom: 4px;">3.2</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">Avg Tickets per Transaction</div>
+                        </div>
+                        <div style="background: white; padding: 16px; border: 1px solid var(--border-color); border-radius: 4px;">
+                            <div style="font-size: 20px; font-weight: bold; color: var(--accent-green); margin-bottom: 4px;">14 days</div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">Avg Lead Time</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Channels -->
+            <div class="kpi-section">
+                <div class="section-title">Sales Channels</div>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">WynnLasVegas.com</div>
+                        <div class="kpi-value">42%</div>
+                        <div class="kpi-change positive">+6% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Ticketmaster.com</div>
+                        <div class="kpi-value">71%</div>
+                        <div class="kpi-change negative">-2% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">TM Mobile App</div>
+                        <div class="kpi-value">23%</div>
+                        <div class="kpi-change positive">+5% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Box Office</div>
+                        <div class="kpi-value">4%</div>
+                        <div class="kpi-change negative">-4% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Phone Sales</div>
+                        <div class="kpi-value">2%</div>
+                        <div class="kpi-change negative">-1% vs prev period</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-header">Group Sales (10+)</div>
+                        <div class="kpi-value">892</div>
+                        <div class="kpi-change positive">+18% vs prev period</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- External Events Performance -->
+            <!-- <div class="venue-section">
+                <div class="section-title">External Events Performance (Non-Wynn Productions)</div>
+                <div class="venue-cards">
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">David Copperfield</span>
+                            <span class="venue-badge" style="background: #026CDF;">MAGIC</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">8,234</div>
+                                <div class="venue-metric-label">MTD Tickets</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">$1.2M</div>
+                                <div class="venue-metric-label">Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Diplo at XS</span>
+                            <span class="venue-badge" style="background: var(--accent-purple);">DJ</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">3,456</div>
+                                <div class="venue-metric-label">MTD Tickets</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">$523K</div>
+                                <div class="venue-metric-label">Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Comedy Night</span>
+                            <span class="venue-badge" style="background: var(--accent-orange);">COMEDY</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">1,876</div>
+                                <div class="venue-metric-label">MTD Tickets</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">$187K</div>
+                                <div class="venue-metric-label">Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="venue-card">
+                        <div class="venue-card-header">
+                            <span class="venue-name">Chainsmokers at XS</span>
+                            <span class="venue-badge" style="background: var(--accent-purple);">DJ</span>
+                        </div>
+                        <div class="venue-metrics">
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">2,987</div>
+                                <div class="venue-metric-label">MTD Tickets</div>
+                            </div>
+                            <div class="venue-metric">
+                                <div class="venue-metric-value">$478K</div>
+                                <div class="venue-metric-label">Revenue</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> -->
+
+            <!-- API Status -->
+            <!-- <div class="kpi-section">
+                <div class="section-title">Ticketmaster API Integration Status</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                    <div style="padding: 16px; background: #e8f5e9; border-radius: 4px; border: 1px solid #a5d6a7;">
+                        <div style="font-size: 11px; color: #2e7d32; margin-bottom: 4px;">INVENTORY API</div>
+                        <div style="font-size: 18px; font-weight: bold; color: #2e7d32;">ACTIVE</div>
+                        <div style="font-size: 10px; color: #555;">Last sync: 2 min ago</div>
+                    </div>
+                    <div style="padding: 16px; background: #e8f5e9; border-radius: 4px; border: 1px solid #a5d6a7;">
+                        <div style="font-size: 11px; color: #2e7d32; margin-bottom: 4px;">SALES REPORTING</div>
+                        <div style="font-size: 18px; font-weight: bold; color: #2e7d32;">ACTIVE</div>
+                        <div style="font-size: 10px; color: #555;">Last sync: 15 min ago</div>
+                    </div>
+                    <div style="padding: 16px; background: #fff3e0; border-radius: 4px; border: 1px solid #ffcc80;">
+                        <div style="font-size: 11px; color: #e65100; margin-bottom: 4px;">SETTLEMENT</div>
+                        <div style="font-size: 18px; font-weight: bold; color: #e65100;">DELAYED</div>
+                        <div style="font-size: 10px; color: #555;">Next update: 6 hours</div>
+                    </div>
+                    <div style="padding: 16px; background: #e8f5e9; border-radius: 4px; border: 1px solid #a5d6a7;">
+                        <div style="font-size: 11px; color: #2e7d32; margin-bottom: 4px;">PARTNER PORTAL</div>
+                        <div style="font-size: 18px; font-weight: bold; color: #2e7d32;">CONNECTED</div>
+                        <div style="font-size: 10px; color: #555;">v3.2.1</div>
+                    </div>
+                </div>
+            </div> -->
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Initialize content for specific tabs
+            if (tabName === 'performance') {
+                setTimeout(() => drawPerformanceChart(), 100);
+            } else if (tabName === 'calendar') {
+                setTimeout(() => initializeCalendar(), 100);
+            } else if (tabName === 'awakening') {
+                setTimeout(() => animateShowMetrics(), 100);
+            }
+        }
+
+        // Initialize calendar heatmap
+        function initializeCalendar() {
+            const container = document.getElementById('calendarContainer');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            // Get current date
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            // Generate three months
+            for (let monthOffset = 0; monthOffset < 3; monthOffset++) {
+                const month = new Date(currentYear, currentMonth + monthOffset, 1);
+                const monthContainer = createMonthCalendar(month);
+                container.appendChild(monthContainer);
+            }
+        }
+
+        function createMonthCalendar(monthDate) {
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            
+            const monthContainer = document.createElement('div');
+            monthContainer.className = 'month-container';
+            
+            // Month title
+            const monthTitle = document.createElement('div');
+            monthTitle.className = 'month-title';
+            monthTitle.textContent = monthNames[monthDate.getMonth()] + ' ' + monthDate.getFullYear();
+            monthContainer.appendChild(monthTitle);
+            
+            // Calendar grid
+            const grid = document.createElement('div');
+            grid.className = 'calendar-grid';
+            
+            // Day headers
+            dayNames.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'day-header';
+                header.textContent = day;
+                grid.appendChild(header);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1).getDay();
+            const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day empty';
+                grid.appendChild(emptyDay);
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                // Generate random reservation count (weighted for weekends)
+                const dayOfWeek = new Date(monthDate.getFullYear(), monthDate.getMonth(), day).getDay();
+                const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                const baseCount = isWeekend ? 250 : 150;
+                const variance = Math.floor(Math.random() * 200 - 50);
+                const count = Math.max(0, baseCount + variance);
+                
+                // Special dates get higher counts
+                const isSpecial = day === 14 || day === 25 || day === 31;
+                const finalCount = isSpecial ? count + 200 : count;
+                
+                // Set color class based on count
+                if (finalCount <= 50) {
+                    dayElement.classList.add('empty');
+                } else if (finalCount <= 150) {
+                    dayElement.classList.add('low');
+                } else if (finalCount <= 300) {
+                    dayElement.classList.add('medium');
+                } else if (finalCount <= 450) {
+                    dayElement.classList.add('high');
+                } else {
+                    dayElement.classList.add('very-high');
+                }
+                
+                // Add day number and count
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayElement.appendChild(dayNumber);
+                
+                if (finalCount > 0) {
+                    const dayCount = document.createElement('div');
+                    dayCount.className = 'day-count';
+                    dayCount.textContent = finalCount;
+                    dayElement.appendChild(dayCount);
+                }
+                
+                // Add tooltip
+                const tooltip = document.createElement('div');
+                tooltip.className = 'calendar-tooltip';
+                const dateStr = monthNames[monthDate.getMonth()] + ' ' + day;
+                tooltip.textContent = `${dateStr}: ${finalCount} reservations`;
+                dayElement.appendChild(tooltip);
+                
+                grid.appendChild(dayElement);
+            }
+            
+            monthContainer.appendChild(grid);
+            return monthContainer;
+        }
+
+        function updateCalendar() {
+            // Re-initialize calendar when venue changes
+            initializeCalendar();
+        }
+
+        // Draw performance chart
+        function drawPerformanceChart() {
+            const canvas = document.getElementById('performanceChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            
+            // Clear canvas
+            const padding = 40;
+            const bottomPadding = 60;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding - bottomPadding;
+                
+            // Draw grid lines
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            // Horizontal grid lines
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.width - padding, y);
+                ctx.stroke();
+                
+                // Y-axis labels
+                ctx.fillStyle = '#666666';
+                ctx.font = '11px Arial';
+                ctx.textAlign = 'right';
+                const value = Math.round(1000 - (i * 200));
+                ctx.fillText(value, padding - 10, y + 4);
+            }
+            
+            // Generate sample data for multiple venues
+            const venues = ['Allegro', 'Casa Playa', 'Delilah', 'Four Sixes Steakhouse', 'Jardin'];
+            const colors = ['#5B84B1', '#7FB069', '#CC7161', '#E6B874', '#9F8CC2'];
+            
+            venues.forEach((venue, index) => {
+                ctx.strokeStyle = colors[index];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                
+                for (let i = 0; i < 30; i++) {
+                    const x = padding + (chartWidth / 29) * i;
+                    const value = 400 + Math.random() * 400 + Math.sin(i / 5 + index) * 200;
+                    const y = padding + chartHeight - (value / 1000) * chartHeight;
+                    
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                
+                ctx.stroke();
+            });
+            
+            // Draw legend
+            ctx.font = '11px Arial';
+            let currentX = padding; 
+
+            venues.forEach((venue, index) => {
+                const textWidth = ctx.measureText(venue).width;
+                
+                // 2. Set the Y position (Make sure this doesn't overlap your "Mon/Tue" axis labels!)
+                // You might need to increase this number or the canvas height
+                const legendY = canvas.height - 20; 
+
+                ctx.fillStyle = colors[index];
+                ctx.fillRect(currentX, legendY, 10, 10);
+                
+                ctx.fillStyle = '#333333';
+                ctx.textAlign = 'left';
+                ctx.fillText(venue, currentX + 14, legendY + 8);
+
+                currentX += 10 + 4 + textWidth + 20; 
+            });
+            
+            // Draw X-axis labels
+            ctx.fillStyle = '#666666';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            for (let i = 0; i < 7; i++) {
+                const x = padding + (chartWidth / 6) * i;
+                ctx.fillText(days[i], x, padding + chartHeight + 20);
+            }
+        }
+
+        // Animate numbers on load
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                
+                // Format number with comma
+                element.textContent = current.toLocaleString();
+                
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // Animate all numeric values
+        function animateAllValues() {
+            document.querySelectorAll('.kpi-value').forEach(el => {
+                const text = el.textContent;
+                // Check if it's a percentage
+                if (text.includes('%')) {
+                    const value = parseFloat(text);
+                    if (!isNaN(value)) {
+                        let current = 0;
+                        const interval = setInterval(() => {
+                            current += value / 20;
+                            if (current >= value) {
+                                current = value;
+                                clearInterval(interval);
+                            }
+                            el.textContent = current.toFixed(1) + '%';
+                        }, 50);
+                    }
+                } else if (text.includes('min') || text.includes('$') || text.includes('x')) {
+                    // Keep as is for time, money, and multiplier values
+                    return;
+                } else {
+                    const value = parseInt(text.replace(/,/g, ''));
+                    if (!isNaN(value)) {
+                        animateValue(el, 0, value, 1000);
+                    }
+                }
+            });
+
+            document.querySelectorAll('.flow-step-value, .flow-metric-value, .sms-event-count, .venue-metric-value').forEach(el => {
+                const value = parseInt(el.textContent.replace(/,/g, ''));
+                if (!isNaN(value)) {
+                    animateValue(el, 0, value, 1200);
+                }
+            });
+        }
+
+        // Animate show metrics
+        // function animateShowMetrics() {
+        //     document.querySelectorAll('.show-metric-value').forEach(el => {
+        //         const text = el.textContent;
+        //         if (text.includes('%')) {
+        //             const value = parseFloat(text);
+        //             if (!isNaN(value)) {
+        //                 let current = 0;
+        //                 const interval = setInterval(() => {
+        //                     current += value / 20;
+        //                     if (current >= value) {
+        //                         current = value;
+        //                         clearInterval(interval);
+        //                     }
+        //                     el.textContent = current.toFixed(1) + '%';
+        //                 }, 50);
+        //             }
+        //         } else if (text.includes('$')) {
+        //             const value = parseInt(text.replace(/[$,]/g, ''));
+        //             if (!isNaN(value)) {
+        //                 let current = 0;
+        //                 const interval = setInterval(() => {
+        //                     current += value / 20;
+        //                     if (current >= value) {
+        //                         current = value;
+        //                         clearInterval(interval);
+        //                     }
+        //                     el.textContent = '$' + current;
+        //                 }, 50);
+        //             }
+        //         } else {
+        //             const value = parseInt(text.replace(/,/g, ''));
+        //             if (!isNaN(value)) {
+        //                 animateValue(el, 0, value, 1000);
+        //             }
+        //         }
+        //     });
+        // }
+
+        // // Initialize on page load
+        // document.addEventListener('DOMContentLoaded', () => {
+        //     // Animate all values
+        //     animateAllValues();
+            
+        //     // Draw performance chart after a short delay
+        //     setTimeout(() => drawPerformanceChart(), 500);
+        // });
+
+        // Redraw chart on window resize
+        window.addEventListener('resize', () => {
+            drawPerformanceChart();
+        });
+    </script>
+</body>
+</html>
